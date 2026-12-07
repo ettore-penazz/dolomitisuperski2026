@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f3347">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dolomiti 2026">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>DolomitiSuperski 2026</title>
+<meta name="claude:search" content="A shared planner for a group ski weekend in Colle Santa Lucia in the Dolomites, under a photo of friends on a snowy pass. Each guest picks their name and saves a skier profile with arrival time, gear to rent, level and height, shown in a live group table with rental totals. A second tab has a schematic map of houses, restaurants, supermarkets and ski spots, each linking to Google Maps, and a third tab links to the group's Tricount for shared expenses.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, practical, a trip sheet for friends.
+   IDEA: a ski-pass / piste-map board at the valley station.
+   PICTURE: Dolomite peaks glowing pink at dusk across the header; the form + table and the trail-map are the working pictures.
+   COLOUR and TYPE: slate night blue dominant, snow white, Dolomite-rose accent; Barlow Condensed signage + Barlow.
+   LAYOUT: header band with tabs, then form beside live table; map tab = map + legend list. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f7f8,#0f1720);--card:light-dark(#fff,#18232f);--ink:light-dark(#15202b,#e9eef2);--mute:light-dark(#5b6976,#9aa8b5);--line:light-dark(#dde3e8,#2a3846);--slate:#1f3347;--rose:#e2685a;--rose2:light-dark(#fbe3de,#3a2422);--ski:#2a62c9;--food:#1f8a7a;--home:#e2685a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}html{scroll-padding-top:70px}
+@media(max-width:600px){.band{padding:18px 12px 32px}.card{padding:16px;border-radius:14px}.card h2{font-size:24px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;color:#fff;background:#1f4f8f;overflow:hidden}
+.hero picture,.hero img{display:block;width:100%;height:clamp(230px,42vw,460px);object-fit:cover;object-position:50% 35%}
+.hero .cap{position:absolute;inset:auto 0 0 0;padding:clamp(18px,3vw,36px) max(5vw,16px);background:linear-gradient(transparent,rgba(10,22,38,.78))}
+.hero h1{font-size:clamp(34px,5.5vw,56px);text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.hero p{margin:6px 0 0;color:#e6eef5;max-width:60ch;font-size:16px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--slate);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px max(5vw,8px)}
+.tabs-in{display:contents}
+.tab{font:600 16px Barlow,sans-serif;padding:10px 8px;min-height:48px;border:0;border-radius:10px;background:transparent;color:#cfdbe6;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tab:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+@media(min-width:700px){.tabs{display:flex;justify-content:center}.tab{padding:10px 26px}}
+@media(max-width:600px){.hero p{display:none}}
+</style>
+<header class="hero">
+  <picture>
+    <source media="(max-width:700px)" srcset="hero-sm.jpg">
+    <img src="hero.jpg" alt="Friends cheering on a snowy pass below a sunlit Dolomite peak" width="1536" height="1024">
+  </picture>
+  <div class="cap"><div class="wrap">
+    <h1>DolomitiSuperski 2026</h1>
+    <p>Colle Santa Lucia. Add your skier profile so we can sort rentals and lessons, find your way around the valley and keep track of shared costs.</p>
+  </div></div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button class="tab" role="tab" id="t-ski" aria-controls="ski" aria-selected="true">Ski material</button>
+  <button class="tab" role="tab" id="t-map" aria-controls="map" aria-selected="false">Map</button>
+  <button class="tab" role="tab" id="t-tri" aria-controls="tri" aria-selected="false">Tricount</button>
+</nav>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h2{font-size:28px;margin-bottom:14px}
+label.f{display:block;font-weight:600;margin:14px 0 6px}
+select,input[type=datetime-local],input[type=number]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--rose);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-weight:500}
+.chip input:checked+span{background:var(--slate);border-color:var(--slate);color:#fff}
+.chip input:focus-visible+span{outline:3px solid var(--rose);outline-offset:1px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.unit{display:flex;align-items:center;gap:8px}.unit span{color:var(--mute)}
+.btns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:10px 20px;border-radius:10px;border:0;background:var(--rose);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.msg{margin-top:12px;font-size:14px;min-height:1.4em}.msg.err{color:var(--rose)}
+.status{font-size:13px;color:var(--mute);margin:0 0 10px}
+.totals{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.tot{background:var(--rose2);border-radius:12px;padding:8px 14px;min-width:92px}
+.tot b{display:block;font:700 26px "Barlow Condensed",sans-serif;line-height:1}
+.tot small{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600;text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n{text-align:right;white-space:nowrap}.nw{white-space:nowrap}
+.yes{font-weight:600}.none{color:var(--mute)}
+.who{font-weight:600}
+.act{display:flex;gap:4px;justify-content:flex-end}
+.act button{font:500 14px Barlow,sans-serif;min-height:36px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.confirm{display:none;margin-top:10px;padding:12px;border-radius:10px;background:var(--rose2)}
+.confirm.on{display:block}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.act{justify-content:flex-start}}
+</style>
+<main>
+<section class="band" id="ski" role="tabpanel" aria-labelledby="t-ski">
+ <div class="wrap grid">
+  <form class="card" id="form" novalidate>
+    <h2 id="ftitle">Your skier profile</h2>
+    <label class="f" for="who">Name</label>
+    <select id="who" required></select>
+    <p class="hint">One profile per person. Names already taken are greyed out.</p>
+
+    <label class="f" for="arr">Arrival in Colle Santa Lucia</label>
+    <input type="datetime-local" id="arr" required>
+
+    <label class="f" id="gearL">Equipment you need</label>
+    <div class="chips" role="group" aria-labelledby="gearL" id="gear"></div>
+    <p class="hint">Ski and snowboard are either/or. Leave everything empty if you bring your own.</p>
+
+    <label class="f" id="lvlL">Desired ski / snowboard level</label>
+    <div class="chips" role="radiogroup" aria-labelledby="lvlL" id="lvl"></div>
+
+    <label class="f" for="h">Height</label>
+    <div class="unit"><input type="number" id="h" min="80" max="230" step="1" inputmode="numeric" placeholder="e.g. 178"><span>cm</span></div>
+
+    <div class="btns">
+      <button class="btn" type="submit" id="save">Save profile</button>
+      <button class="btn ghost" type="button" id="cancel" hidden>Cancel edit</button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+
+  <div class="card">
+    <h2>Who needs what</h2>
+    <p class="status" id="status">Loading profiles…</p>
+    <div class="totals" id="totals"></div>
+    <div class="scroll">
+      <table class="stack" id="tbl">
+        <thead><tr><th>Name</th><th>Arrival</th><th>Ski / Snowboard</th><th>Poles</th><th>Boots</th><th>Helmet</th><th>Goggles</th><th>Level</th><th class="n">Height</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="confirm" id="confirm" role="alertdialog" aria-live="polite">
+      <span id="ctext"></span>
+      <div class="btns" style="margin-top:10px"><button class="btn" type="button" id="cyes">Delete</button><button class="btn ghost" type="button" id="cno">Keep</button></div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:28px;align-items:start}
+@media(max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+.mapbox{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mapbox svg{display:block;width:100%;height:auto}
+.mapnote{font-size:13px;color:var(--mute);padding:10px 16px;border-top:1px solid var(--line);margin:0}
+.pin{cursor:pointer}.pin circle{stroke:#fff;stroke-width:2.5}.pin:hover circle,.pin:focus circle{stroke:var(--ink);stroke-width:3}
+.pin text{font:600 13px Barlow,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.lg h3{font-size:22px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}.lg h3:first-child{margin-top:0}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.lg ol{list-style:none;margin:0;padding:0}
+.lg a{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;margin:0 -10px;border-radius:10px;color:var(--ink);text-decoration:none}
+.lg a:hover,.lg a:focus-visible{background:var(--rose2);outline:none}
+.num{font:700 14px "Barlow Condensed",sans-serif;width:24px;height:24px;border-radius:50%;color:#fff;display:inline-grid;place-items:center;flex:none}
+.lg a .ext{margin-left:auto;color:var(--mute);font-size:13px}
+</style>
+<section class="band" id="map" role="tabpanel" aria-labelledby="t-map" hidden>
+ <div class="wrap mapgrid">
+  <div class="mapbox">
+    <svg id="msvg" viewBox="0 0 900 600" role="img" aria-label="Schematic map of Colle Santa Lucia, Selva di Cadore, Santa Fosca, Passo Giau and Arabba with numbered places"></svg>
+    <p class="mapnote">Schematic map, not to scale: pin positions are approximate. Tap any pin or list item to open the exact spot in Google Maps.</p>
+  </div>
+  <div class="card lg" id="legend"></div>
+ </div>
+</section>
+
+<style>
+.tri{max-width:560px;margin:0 auto;text-align:center}
+.tri h2{font-size:clamp(28px,4vw,40px);margin-bottom:10px}
+.tri p{color:var(--mute);margin:0 0 22px}
+.tri .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:18px;min-height:52px;padding:12px 28px;width:min(100%,340px)}
+.tri .url{display:block;margin-top:14px;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+</style>
+<section class="band" id="tri" role="tabpanel" aria-labelledby="t-tri" hidden>
+  <div class="card tri">
+    <h2>Shared costs on Tricount</h2>
+    <p>All weekend expenses go in our “DolomitiSuperski 2026” Tricount: add what you paid and see who owes what.</p>
+    <a class="btn" href="https://tricount.com/tcoLGWQUhbZDMNfKOt" target="_blank" rel="noopener">Open Tricount ↗</a>
+    <span class="url">tricount.com/tcoLGWQUhbZDMNfKOt</span>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const PEOPLE=["Ettore","Maria","François","Si","Hadrien","Juliette","Martin","Laurent","Anne-Laure","Matthieu","Trang","Khanh Linh","Julien"];
+const GEAR=[["ski","Ski"],["snowboard","Snowboard"],["poles","Poles"],["boots","Boots"],["helmet","Helmet"],["goggles","Goggles"]];
+const LEVELS=["Beginner","Intermediate","Expert"];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=n=>n.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+
+/* ---------- tabs ---------- */
+const TABS=["ski","map","tri"];
+const show=id=>{for(const t of TABS){$("#"+t).hidden=t!==id;$("#t-"+t).setAttribute("aria-selected",String(t===id))}};
+for(const t of TABS)$("#t-"+t).addEventListener("click",()=>{show(t);try{history.replaceState(null,"","#"+t)}catch(e){}const nav=document.querySelector(".tabs");if(nav.getBoundingClientRect().top<=0)nav.scrollIntoView({block:"start"})});
+const route=()=>{const h=location.hash.slice(1);show(TABS.includes(h)?h:"ski")};
+addEventListener("hashchange",route);route();
+
+/* ---------- form ---------- */
+$("#gear").innerHTML=GEAR.map(([k,l])=>`<label class="chip"><input type="checkbox" value="${k}" id="g-${k}"><span>${l}</span></label>`).join("");
+$("#lvl").innerHTML=LEVELS.map(l=>`<label class="chip"><input type="radio" name="lvl" value="${l}"><span>${l}</span></label>`).join("");
+$("#g-ski").addEventListener("change",e=>{if(e.target.checked)$("#g-snowboard").checked=false});
+$("#g-snowboard").addEventListener("change",e=>{if(e.target.checked)$("#g-ski").checked=false});
+
+let profiles=[];let editing=null;let remote=null;let local=false;let saving=false;
+const byId=()=>Object.fromEntries(profiles.map(p=>[p.id,p]));
+
+function fillNames(){
+  const taken=byId();const cur=$("#who").value;
+  $("#who").innerHTML=`<option value="">Choose your name…</option>`+PEOPLE.map(n=>{const id=slug(n);const t=taken[id]&&id!==editing;return `<option value="${esc(n)}"${t?" disabled":""}>${esc(n)}${t?" — profile saved":""}</option>`}).join("");
+  if(editing){$("#who").value=taken[editing]?.name||""}else if(cur&&!taken[slug(cur)])$("#who").value=cur;
+}
+const fmt=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(s||"");if(!m)return "";const d=new Date(+m[1],m[2]-1,+m[3]);return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+" · "+m[4]+":"+m[5]};
+const yn=b=>b?`<span class="yes">Yes</span>`:`<span class="none">None</span>`;
+
+function render(){
+  fillNames();
+  const list=[...profiles].sort((a,b)=>(a.arrival||"~").localeCompare(b.arrival||"~")||a.name.localeCompare(b.name));
+  $("#rows").innerHTML=list.length?list.map(p=>`<tr>
+    <td class="who">${esc(p.name)}</td><td class="nw">${esc(fmt(p.arrival))}</td>
+    <td>${p.board==="None"?yn(false):`<span class="yes">${esc(p.board)}</span>`}</td>
+    <td>${yn(p.poles)}</td><td>${yn(p.boots)}</td><td>${yn(p.helmet)}</td><td>${yn(p.goggles)}</td>
+    <td>${esc(p.level||"")}</td><td class="n">${p.height?esc(p.height)+" cm":""}</td>
+    <td><div class="act"><button type="button" data-e="${esc(p.id)}">Edit</button><button type="button" data-d="${esc(p.id)}">Delete</button></div></td></tr>`).join("")
+    :`<tr><td colspan="10" class="empty">No profiles yet. Be the first: fill in the form.</td></tr>`;
+  const c=k=>profiles.filter(p=>p[k]).length;
+  const tot=[["Profiles",profiles.length+" / "+PEOPLE.length],["Skis",profiles.filter(p=>p.board==="Ski").length],["Snowboards",profiles.filter(p=>p.board==="Snowboard").length],["Poles",c("poles")],["Boots",c("boots")],["Helmets",c("helmet")],["Goggles",c("goggles")]];
+  $("#totals").innerHTML=tot.map(([l,v])=>`<div class="tot"><b>${esc(v)}</b><small>${l}</small></div>`).join("");
+}
+
+function resetForm(){
+  editing=null;$("#form").reset();$("#ftitle").textContent="Your skier profile";$("#save").textContent="Save profile";$("#cancel").hidden=true;fillNames();
+}
+function loadForm(p){
+  editing=p.id;fillNames();$("#who").value=p.name;$("#arr").value=p.arrival||"";
+  $("#g-ski").checked=p.board==="Ski";$("#g-snowboard").checked=p.board==="Snowboard";
+  for(const k of ["poles","boots","helmet","goggles"])$("#g-"+k).checked=!!p[k];
+  for(const r of document.querySelectorAll('[name=lvl]'))r.checked=r.value===p.level;
+  $("#h").value=p.height||"";$("#ftitle").textContent="Edit "+p.name;$("#save").textContent="Update profile";$("#cancel").hidden=false;
+  $("#form").scrollIntoView({behavior:"smooth",block:"start"});
+}
+const say=(t,err)=>{$("#msg").textContent=t;$("#msg").className="msg"+(err?" err":"")};
+
+$("#cancel").addEventListener("click",()=>{resetForm();say("")});
+$("#form").addEventListener("submit",async e=>{
+  e.preventDefault();if(saving)return;
+  const name=$("#who").value;const arrival=$("#arr").value;const level=document.querySelector('[name=lvl]:checked')?.value||"";const h=$("#h").value.trim();
+  if(!name)return say("Pick your name first.",true);
+  if(!arrival)return say("Add your arrival day and time.",true);
+  if(!level)return say("Choose a level.",true);
+  if(h&&(+h<80||+h>230))return say("Height should be in centimetres, between 80 and 230.",true);
+  const id=slug(name);
+  if(id!==editing&&byId()[id])return say(name+" already has a profile. Use Edit in the table.",true);
+  const doc={name,arrival,board:$("#g-ski").checked?"Ski":$("#g-snowboard").checked?"Snowboard":"None",poles:$("#g-poles").checked,boots:$("#g-boots").checked,helmet:$("#g-helmet").checked,goggles:$("#g-goggles").checked,level,height:h?Math.round(+h):null,updated:Date.now()};
+  saving=true;$("#save").disabled=true;
+  try{
+    if(remote){
+      await remote.save(id,editing,id!==editing,doc);
+    }else{
+      profiles=profiles.filter(p=>p.id!==id&&p.id!==editing);profiles.push({id,...doc});render();
+    }
+    say((editing?"Updated ":"Saved ")+name+"’s profile.");resetForm();
+  }catch(err){say(err?.code==="exists"?name+" already has a profile. Use Edit in the table.":"Couldn’t save right now. Check your connection and try again.",true)}
+  saving=false;$("#save").disabled=false;
+});
+
+let pendingDel=null;
+$("#rows").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const map=byId();
+  if(b.dataset.e&&map[b.dataset.e])loadForm(map[b.dataset.e]);
+  if(b.dataset.d&&map[b.dataset.d]){pendingDel=b.dataset.d;$("#ctext").textContent="Delete "+map[pendingDel].name+"’s profile?";$("#confirm").classList.add("on");$("#cyes").focus()}
+});
+$("#cno").addEventListener("click",()=>{pendingDel=null;$("#confirm").classList.remove("on")});
+$("#cyes").addEventListener("click",async()=>{
+  const id=pendingDel;pendingDel=null;$("#confirm").classList.remove("on");if(!id)return;
+  try{if(remote)await remote.del(id);else{profiles=profiles.filter(p=>p.id!==id);render()}if(editing===id)resetForm()}
+  catch(err){say("Couldn’t delete right now. Try again in a moment.",true)}
+});
+
+render();
+
+/* ---------- shared store (Google Sheet via Apps Script) ---------- */
+const API="https://script.google.com/macros/s/AKfycbyj6RAVHchbuBRwcKaiFWLk6BwRFpYqc8WbXRlW3TnA03Jn3T0XPWou1LvsWTHIfxL0/exec";
+const ok=API.startsWith("https://script.google.com/");
+const isoA=v=>{const t=String(v||"");if(/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(t))return t.slice(0,16);const d=new Date(t);if(isNaN(d))return "";const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())};
+const norm=v=>({id:String(v.id),name:String(v.name||v.id),arrival:isoA(v.arrival),board:["Ski","Snowboard"].includes(v.board)?v.board:"None",poles:String(v.poles)==="Yes"||v.poles===true,boots:String(v.boots)==="Yes"||v.boots===true,helmet:String(v.helmet)==="Yes"||v.helmet===true,goggles:String(v.goggles)==="Yes"||v.goggles===true,level:LEVELS.includes(v.level)?v.level:"",height:+v.height?Math.round(+v.height):null});
+const apply=j=>{if(j&&Array.isArray(j.profiles)){profiles=j.profiles.filter(p=>p&&p.id).map(norm);render();$("#status").textContent="Live: updated "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+". Refreshes on its own."}};
+let busy=false;
+async function load(){if(!ok||busy||document.hidden)return;busy=true;try{const r=await fetch(API,{cache:"no-store"});apply(await r.json())}catch(e){$("#status").textContent="Can’t reach the shared list right now; showing the last data."}busy=false}
+const yesno=b=>b?"Yes":"No";
+const api={
+  async save(id,prev,isNew,doc){const r=await fetch(API,{method:"POST",body:JSON.stringify({action:"save",id,prev,create:isNew,profile:{id,...doc,poles:yesno(doc.poles),boots:yesno(doc.boots),helmet:yesno(doc.helmet),goggles:yesno(doc.goggles)}})});const j=await r.json();apply(j);if(!j.ok)throw{code:j.error||"error"}},
+  async del(id){const r=await fetch(API,{method:"POST",body:JSON.stringify({action:"delete",id})});apply(await r.json())}
+};
+if(ok){remote=api;load();setInterval(load,20000);document.addEventListener("visibilitychange",load)}
+else{local=true;$("#status").textContent="Not connected to the Google Sheet yet: entries stay on this screen only."}
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
+/* ---------- map ---------- */
+const G="https://www.google.com/maps/search/?api=1&query=";
+const PLACES=[
+ {g:"Houses",c:"var(--home)",items:[
+  ["Casa Ettore","https://maps.app.goo.gl/fc6d5Y7EHjq8SuHG7",46.4462,12.0128,"r"],
+  ["Casa Franchouillards (Maso Pallabazzer)",G+"Maso+Pallabazzer+Colle+Santa+Lucia",46.4480,12.0180,"r"]]},
+ {g:"Restaurants & supermarkets",c:"var(--food)",items:[
+  ["Pizzeria Fursil",G+"Pizzeria+Ristorante+Fursil+Colle+Santa+Lucia",46.4500,12.0060,"l"],
+  ["Rifugio Fedare","https://maps.app.goo.gl/f3gzR6rTwhQNniEr7",46.4770,12.0360,"l"],
+  ["Conad Selva di Cadore","https://maps.app.goo.gl/pkUxhZLxnkZAiAri9",46.4470,12.0360,"r"],
+  ["Conad Santa Fosca","https://maps.app.goo.gl/aQkpPwDGkGpddTWL8",46.4380,12.0400,"l"]]},
+ {g:"Ski locations",c:"var(--ski)",items:[
+  ["Ski rental","https://maps.app.goo.gl/5kz242PH2Q95hR6eA",46.4345,12.0445,"l"],
+  ["Ski class reservation cabin","https://maps.app.goo.gl/fUGqSgLjyESR3Bbj7",46.4315,12.0480,"r"],
+  ["Slopes – Civetta","https://maps.app.goo.gl/NtKMcSoGtXcqUFf77",46.4190,12.0560,"r"],
+  ["Slopes – Fedare","https://maps.app.goo.gl/f3gzR6rTwhQNniEr7",46.4795,12.0420,"r"],
+  ["Slopes – Arabba","https://maps.app.goo.gl/R13jA3fLUyVLe5a36",46.4967,11.8747,"r"],
+  ["Baby slope Santa Fosca","https://maps.app.goo.gl/iDYm9b7TssAmGvwk7",46.4390,12.0500,"r"]]}];
+const LON0=11.85,LON1=12.08,LAT0=46.41,LAT1=46.51,W=900,H=600;
+const px=(la,lo)=>[(lo-LON0)/(LON1-LON0)*W,(LAT1-la)/(LAT1-LAT0)*H];
+const P=(la,lo)=>px(la,lo).map(v=>v.toFixed(1)).join(",");
+let n=0;const flat=[];for(const grp of PLACES)for(const it of grp.items)flat.push({n:++n,c:grp.c,name:it[0],url:it[1],la:it[2],lo:it[3],side:it[4]});
+const peak=(la,lo,name,alt)=>{const[x,y]=px(la,lo);return `<g opacity=".9"><path d="M${x-22},${y+12} L${x},${y-16} L${x+22},${y+12}Z" fill="var(--line)"/><path d="M${x-7},${y-7} L${x},${y-16} L${x+7},${y-7} L${x+2},${y-4} L${x-3},${y-8}Z" fill="var(--card)"/><text x="${x}" y="${y+28}" text-anchor="middle" font-size="12" fill="var(--mute)" font-family="Barlow">${name} ${alt}</text></g>`};
+const town=(la,lo,name)=>{const[x,y]=px(la,lo);return `<text x="${x}" y="${y}" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="17" fill="var(--mute)" opacity=".8">${name}</text>`};
+const road=pts=>`<polyline points="${pts.map(p=>P(...p)).join(" ")}" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pts.map(p=>P(...p)).join(" ")}" fill="none" stroke="var(--card)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+$("#msvg").innerHTML=`<rect width="900" height="600" fill="var(--card)"/>
+ <g opacity=".5" fill="none" stroke="var(--line)" stroke-width="1.2"><path d="M0 120 C200 80 300 200 520 150 S800 60 900 110"/><path d="M0 330 C180 300 320 380 560 320 S820 260 900 300"/><path d="M0 500 C220 470 360 540 600 470 S820 430 900 470"/></g>
+ ${road([[46.4967,11.8747],[46.4880,11.9200],[46.4660,11.9700],[46.4500,12.0060],[46.4462,12.0128],[46.4470,12.0360],[46.4380,12.0400],[46.4190,12.0560]])}
+ ${road([[46.4462,12.0128],[46.4600,12.0250],[46.4770,12.0360],[46.4840,12.0520]])}
+ ${peak(46.4750,11.9600,"Monte Pore","2405")}${peak(46.4840,12.0540,"Passo Giau","2236")}${peak(46.5000,11.9100,"Col di Lana","2452")}${peak(46.4180,11.9200,"Civetta (south)","")}
+ ${town(46.4560,12.0150,"Colle Santa Lucia")}${town(46.4535,12.0420,"Selva di Cadore")}${town(46.4300,12.0300,"Santa Fosca")}${town(46.4250,12.0700,"Pescul")}${town(46.5050,11.8800,"Arabba")}
+ ${flat.map(p=>{const[x,y]=px(p.la,p.lo);const r=p.side==="r";return `<a class="pin" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="${esc(p.n+". "+p.name)}"><circle cx="${x}" cy="${y}" r="17" fill="${p.c}"/><text x="${x}" y="${y+6}" text-anchor="middle" style="fill:#fff;stroke:none;font-size:17px">${p.n}</text></a>`}).join("")}`;
+$("#legend").innerHTML=PLACES.map(grp=>`<h3><span class="dot" style="background:${grp.c}"></span>${esc(grp.g)}</h3><ol>${flat.filter(p=>grp.items.some(i=>i[0]===p.name)).map(p=>`<li><a href="${esc(p.url)}" target="_blank" rel="noopener"><span class="num" style="background:${p.c}">${p.n}</span>${esc(p.name)}<span class="ext">Maps ↗</span></a></li>`).join("")}</ol>`).join("");
+}
+</script>
+</body>
+</html>
