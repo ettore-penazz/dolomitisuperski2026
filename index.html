@@ -39,7 +39,7 @@ h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-h
 .hero picture,.hero img{display:block;width:100%;height:clamp(260px,56vw,620px);object-fit:cover;object-position:50% 100%}
 .hero .cap{position:absolute;inset:0 0 auto 0;padding:clamp(16px,3vw,40px) max(5vw,16px) 60px;background:linear-gradient(200deg,rgba(10,30,60,.45),transparent 60%);text-align:right}.hero .cap .wrap{display:flex;flex-direction:column;align-items:flex-end}
 .hero h1{font-size:clamp(34px,5.5vw,56px);text-shadow:0 2px 12px rgba(0,0,0,.35)}
-.hero p{margin:6px 0 0;color:#fff;max-width:34ch;font-size:clamp(15px,1.8vw,19px);font-weight:500;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.hero p{margin:6px 0 0;color:#fff;max-width:46ch;text-wrap:balance;font-size:clamp(15px,1.8vw,19px);font-weight:500;text-shadow:0 1px 8px rgba(0,0,0,.45)}
 .tabs{position:sticky;top:0;z-index:5;background:var(--slate);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px max(5vw,8px)}
 .tabs-in{display:contents}
 .tab{font:600 16px Barlow,sans-serif;padding:10px 8px;min-height:48px;border:0;border-radius:10px;background:transparent;color:#cfdbe6;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -192,8 +192,8 @@ td.n{text-align:right;white-space:nowrap}.nw{white-space:nowrap}
 </main>
 
 <style>
-.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,140%);max-width:min(92vw,460px);background:var(--slate);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .25s;z-index:20;text-align:center}
-.toast.on{transform:translate(-50%,0)}.toast.err{background:#b8402f}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,140%);max-width:min(92vw,460px);background:var(--slate);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .25s,opacity .25s;z-index:20;text-align:center;opacity:0;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1}.toast.err{background:#b8402f}
 tr.new td{background:var(--rose2);transition:background .4s}
 </style>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
