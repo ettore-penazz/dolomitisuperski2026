@@ -127,7 +127,7 @@ td.n{text-align:right;white-space:nowrap}.nw{white-space:nowrap}
       <button class="btn" type="submit" id="save">Save profile</button>
       <button class="btn ghost" type="button" id="cancel" hidden>Cancel edit</button>
     </div>
-    <div class="msg" id="msg" role="status"></div>
+    <div class="msg" id="msg"></div>
   </form>
 
   <div class="card">
@@ -191,6 +191,12 @@ td.n{text-align:right;white-space:nowrap}.nw{white-space:nowrap}
 </section>
 </main>
 
+<style>
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,140%);max-width:min(92vw,460px);background:var(--slate);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .25s;z-index:20;text-align:center}
+.toast.on{transform:translate(-50%,0)}.toast.err{background:#b8402f}
+tr.new td{background:var(--rose2);transition:background .4s}
+</style>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
 const PEOPLE=["Ettore","Maria","François","Si","Hadrien","Juliette","Martin","Laurent","Anne-Laure","Matthieu","Trang","Khanh Linh","Julien"];
@@ -250,7 +256,9 @@ function loadForm(p){
   $("#h").value=p.height||"";$("#ftitle").textContent="Edit "+p.name;$("#save").textContent="Update profile";$("#cancel").hidden=false;
   $("#form").scrollIntoView({behavior:"smooth",block:"start"});
 }
-const say=(t,err)=>{$("#msg").textContent=t;$("#msg").className="msg"+(err?" err":"")};
+let tt=null;
+const say=(t,err)=>{$("#msg").textContent=t;$("#msg").className="msg"+(err?" err":"");const x=$("#toast");if(!t){x.classList.remove("on");return}x.textContent=t;x.className="toast on"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>x.classList.remove("on"),err?6000:3500)};
+const flash=id=>{const b=document.querySelector('[data-e="'+id+'"]');const tr=b&&b.closest("tr");if(!tr)return;tr.classList.add("new");tr.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>tr.classList.remove("new"),2600)};
 
 $("#cancel").addEventListener("click",()=>{resetForm();say("")});
 $("#form").addEventListener("submit",async e=>{
@@ -263,16 +271,22 @@ $("#form").addEventListener("submit",async e=>{
   const id=slug(name);
   if(id!==editing&&byId()[id])return say(name+" already has a profile. Use Edit in the table.",true);
   const doc={name,arrival,board:$("#g-ski").checked?"Ski":$("#g-snowboard").checked?"Snowboard":"None",poles:$("#g-poles").checked,boots:$("#g-boots").checked,helmet:$("#g-helmet").checked,goggles:$("#g-goggles").checked,level,height:h?Math.round(+h):null,updated:Date.now()};
-  saving=true;$("#save").disabled=true;
+  saving=true;const lbl=$("#save").textContent;$("#save").disabled=true;$("#save").textContent="Saving…";let done=false;
   try{
     if(remote){
       await remote.save(id,editing,id!==editing,doc);
     }else{
       profiles=profiles.filter(p=>p.id!==id&&p.id!==editing);profiles.push({id,...doc});render();
     }
-    say((editing?"Updated ":"Saved ")+name+"’s profile.");resetForm();
-  }catch(err){say(err?.code==="exists"?name+" already has a profile. Use Edit in the table.":"Couldn’t save right now. Check your connection and try again.",true)}
-  saving=false;$("#save").disabled=false;
+    done=true;
+  }catch(err){
+    if(err?.code==="exists")say(name+" already has a profile. Use Edit in the table.",true);
+    else if(remote){try{const r=await fetch(API+"?t="+Date.now(),{cache:"no-store"});apply(await r.json());const p=byId()[id];if(p&&p.arrival===arrival&&p.level===level)done=true}catch(e2){}
+      if(!done)say("Couldn’t confirm the save. Check the table in a minute before trying again.",true)}
+    else say("Couldn’t save right now. Try again.",true);
+  }
+  saving=false;$("#save").disabled=false;$("#save").textContent=lbl;
+  if(done){const wasEdit=!!editing;resetForm();say((wasEdit?"Updated ":"Saved ")+name+"’s profile ✓");setTimeout(()=>flash(id),300)}
 });
 
 let pendingDel=null;
