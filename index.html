@@ -220,7 +220,8 @@ textarea{min-height:110px;resize:vertical}
 .night .btns{margin-top:0;flex-direction:column;align-items:stretch}
 @media(max-width:600px){.night{grid-template-columns:minmax(0,1fr)}.night .btns{flex-direction:row}}
 .editor{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px}
-.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.row3{grid-template-columns:minmax(0,1fr)}}
 .heads{background:var(--rose2);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
 .shop{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}
@@ -320,7 +321,7 @@ textarea{min-height:110px;resize:vertical}
 tr.new td{background:var(--rose2);transition:background .4s}
 </style>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="food-data.js?v=9"></script>
+<script src="food-data.js?v=10"></script>
 <script>
 {
 const PEOPLE=["Ettore","Maria","François","Si","Hadrien","Juliette","Martin","Laurent","Anne-Laure","Matthieu","Trang","Khanh Linh","Julien"];
@@ -537,7 +538,7 @@ function renderBwho(){
 /* dinners */
 let openEd=null,edState=null;
 const cookOpts=sel=>`<option value="">—</option>`+PEOPLE.map(n=>`<option${n===sel?" selected":""}>${esc(n)}</option>`).join("");
-const recOpts=(course,sel,allowNone)=>(allowNone?`<option value="">${course==="x"?"No extra dish":"—"}</option>`:`<option value="">Choose…</option>`)+Object.entries(F.CUISINES).map(([c,l])=>`<optgroup label="${l}">${RECIPES.filter(r=>r.cu===c&&(course==="x"||r.co===course)).map(r=>`<option value="${r.id}"${r.id===sel?" selected":""}>${esc(r.name)}${r.veg?" (veg)":""}</option>`).join("")}</optgroup>`).join("")+`<option value="custom"${sel==="custom"?" selected":""}>Custom dish (write your own)</option>`;
+const recOpts=(course,sel,allowNone)=>(allowNone?`<option value="">${course==="x"?"No extra dish":course==="d"?"No dessert":"—"}</option>`:`<option value="">Choose…</option>`)+Object.entries(F.CUISINES).map(([c,l])=>`<optgroup label="${l}">${RECIPES.filter(r=>r.cu===c&&(course==="x"||r.co===course)).map(r=>`<option value="${r.id}"${r.id===sel?" selected":""}>${esc(r.name)}${r.veg&&r.co!=="d"?" (veg)":""}</option>`).join("")}</optgroup>`).join("")+`<option value="custom"${sel==="custom"?" selected":""}>Custom dish (write your own)</option>`;
 const suggestLoc=cooks=>{const c=cooks.filter(Boolean);if(!c.length)return "";if(c.some(n=>houseOf(n)?.id==="near"))return "Casa Ettore";const e=c.filter(n=>houseOf(n)?.id==="ettore").length;return e*2>=c.length&&e?"Casa Ettore":"Casa Franchouillards"};
 const heads=d=>PEOPLE.filter(n=>present(n,d));
 const dishName=(id,x)=>id==="custom"?(x.custom?.name||"Custom dish"):RX[id]?.name||"";
@@ -546,7 +547,7 @@ function renderNights(){
     const x=nightOf(n.date);const cnt=heads(n.date).length;
     if(n.locked)return `<div class="night"><div class="d"><b>${esc(dlabel(n.date).split(" ").slice(1).join(" "))}</b><span>${esc(dlabel(n.date).split(" ")[0])}</span></div><div><span class="pill lock">Planned</span><p class="menu" style="margin-top:0">${esc(n.locked)}</p></div><div></div></div>`;
     const covered=x&&x.cooks?.length&&x.main;
-    const menu=x?[x.main,x.side,x.extra].filter(Boolean).map(i=>dishName(i,x)).join(" · "):"";
+    const menu=x?[x.main,x.side,x.dessert,x.extra].filter(Boolean).map(i=>dishName(i,x)).join(" · "):"";
     const ed=openEd===n.date?editorHTML(n.date):"";
     return `<div class="night" id="n-${n.date}"><div class="d"><b>${esc(dlabel(n.date).split(" ").slice(1).join(" "))}</b><span>${esc(dlabel(n.date).split(" ")[0])}</span></div>
       <div><span class="pill ${covered?"ok":"open"}">${covered?"Covered":"Open"}</span>
@@ -559,12 +560,13 @@ function renderNights(){
 function editorHTML(d){
   const s=edState;const ppl=heads(d);
   const notes=ppl.map(n=>{const p=fp(n);const t=[...(p?.diet||[]),p?.allergy].filter(Boolean);return t.length?`<b>${esc(n)}</b>: ${esc(t.join(", "))}`:""}).filter(Boolean);
-  const cust=[s.main,s.side,s.extra].includes("custom");
+  const cust=[s.main,s.side,s.dessert,s.extra].includes("custom");
   return `<div class="editor"><div class="row3">
     ${[0,1,2].map(i=>`<div><label class="f" for="ck${i}" style="margin-top:0">Cook ${i+1}${i===2?" (optional)":""}</label><select id="ck${i}" data-k="cook" data-i="${i}">${cookOpts(s.cooks[i]||"")}</select></div>`).join("")}</div>
     <label class="f" for="eloc">Where</label><select id="eloc" data-k="loc"><option value="">Choose…</option>${["Casa Ettore","Casa Franchouillards"].map(l=>`<option${l===s.loc?" selected":""}>${l}</option>`).join("")}</select>
-    <div class="row3"><div><label class="f" for="emain">Main dish</label><select id="emain" data-k="main">${recOpts("m",s.main)}</select></div>
+    <div class="row2"><div><label class="f" for="emain">Main dish</label><select id="emain" data-k="main">${recOpts("m",s.main)}</select></div>
     <div><label class="f" for="eside">Side</label><select id="eside" data-k="side">${recOpts("s",s.side,true)}</select></div>
+    <div><label class="f" for="edessert">Dessert</label><select id="edessert" data-k="dessert">${recOpts("d",s.dessert,true)}</select></div>
     <div><label class="f" for="eextra">Extra dish (optional)</label><select id="eextra" data-k="extra">${recOpts("x",s.extra,true)}</select></div></div>
     ${cust?`<label class="f" for="cname">Custom dish name</label><input type="text" id="cname" data-k="cname" maxlength="80" value="${esc(s.custom.name||"")}" placeholder="e.g. Grandma’s tiramisu">
     <label class="f" for="cing">Custom dish ingredients, for everyone (one per line)</label><textarea id="cing" data-k="cing" maxlength="1500" placeholder="mascarpone 1.5 kg&#10;savoiardi 6 packs">${esc(s.custom.ing||"")}</textarea>`:""}
@@ -575,12 +577,12 @@ $("#nights").addEventListener("change",e=>{
   const t=e.target;if(!edState||!t.dataset.k)return;const k=t.dataset.k;
   if(k==="cook"){edState.cooks[+t.dataset.i]=t.value;if(!edState.locTouched)edState.loc=suggestLoc(edState.cooks);renderNights();return}
   if(k==="loc"){edState.loc=t.value;edState.locTouched=true;return}
-  if(["main","side","extra"].includes(k)){edState[k]=t.value;renderNights();return}
+  if(["main","side","dessert","extra"].includes(k)){edState[k]=t.value;renderNights();return}
 });
 $("#nights").addEventListener("input",e=>{const t=e.target;if(!edState)return;if(t.dataset.k==="cname")edState.custom.name=t.value;if(t.dataset.k==="cing")edState.custom.ing=t.value});
 $("#nights").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.ed){const x=nightOf(b.dataset.ed)||{};openEd=b.dataset.ed;edState={cooks:[...(x.cooks||[]),"","",""].slice(0,3),loc:x.loc||"",locTouched:!!x.loc,main:x.main||"",side:x.side||"",extra:x.extra||"",custom:{name:x.custom?.name||"",ing:x.custom?.ing||""}};renderNights();document.getElementById("n-"+openEd)?.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(b.dataset.ed){const x=nightOf(b.dataset.ed)||{};openEd=b.dataset.ed;edState={cooks:[...(x.cooks||[]),"","",""].slice(0,3),loc:x.loc||"",locTouched:!!x.loc,main:x.main||"",side:x.side||"",dessert:x.dessert||"",extra:x.extra||"",custom:{name:x.custom?.name||"",ing:x.custom?.ing||""}};renderNights();document.getElementById("n-"+openEd)?.scrollIntoView({behavior:"smooth",block:"start"});return}
   if(b.dataset.cancel!==undefined){openEd=null;edState=null;renderNights();return}
   if(b.dataset.list){showList(b.dataset.list);return}
   if(b.dataset.free){const d=b.dataset.free;openEd=null;edState=null;kv("dn|"+d,null);say("Night freed.");return}
@@ -589,10 +591,10 @@ $("#nights").addEventListener("click",e=>{
     if(cooks.length<2)return say("Add at least 2 cooks.",true);
     if(!s.loc)return say("Choose where dinner is.",true);
     if(!s.main)return say("Choose a main dish.",true);
-    const cust=[s.main,s.side,s.extra].includes("custom");
+    const cust=[s.main,s.side,s.dessert,s.extra].includes("custom");
     if(cust&&!s.custom.name.trim())return say("Give your custom dish a name.",true);
     openEd=null;edState=null;
-    kv("dn|"+d,{cooks,loc:s.loc,main:s.main,side:s.side,extra:s.extra,custom:cust?{name:s.custom.name.trim().slice(0,80),ing:s.custom.ing.slice(0,1500)}:null});
+    kv("dn|"+d,{cooks,loc:s.loc,main:s.main,side:s.side,dessert:s.dessert,extra:s.extra,custom:cust?{name:s.custom.name.trim().slice(0,80),ing:s.custom.ing.slice(0,1500)}:null});
     say("Dinner saved for "+dlabel(d)+" ✓");
   }
 });
@@ -615,12 +617,12 @@ function lists(){
   for(const n of OPEN){
     const x=nightOf(n.date);if(!x||!x.main)continue;
     const ppl=heads(n.date).length;const agg={},pan=new Set(),used=[];
-    for(const id of [x.main,x.side,x.extra]){const r=RX[id];if(!r)continue;used.push(r.name);for(const g of r.ings){if(g.pantry){pan.add(g.name);continue}const k=g.name+"|"+g.unit;agg[k]=(agg[k]||0)+g.qty*ppl}}
+    for(const id of [x.main,x.side,x.dessert,x.extra]){const r=RX[id];if(!r)continue;used.push(r.name);for(const g of r.ings){if(g.pantry){pan.add(g.name);continue}const k=g.name+"|"+g.unit;agg[k]=(agg[k]||0)+g.qty*ppl}}
     const items=Object.entries(agg).map(([k,q])=>{const[nm,u]=k.split("|");return{key:slug(nm),name:nm.charAt(0).toUpperCase()+nm.slice(1),q:fmtQ(q,u)}}).sort((a,b)=>a.name.localeCompare(b.name));
     const sections=[{items}];
     if(x.custom&&x.custom.ing)sections.push({title:x.custom.name||"Custom dish",items:x.custom.ing.split("\n").map(t=>t.trim()).filter(Boolean).slice(0,60).map((t,i)=>({key:"c"+i+"-"+slug(t).slice(0,30),name:t,q:""}))});
     if(pan.size)sections.push({title:"Check the pantry",items:[...pan].map(p=>({key:"p-"+slug(p),name:p.charAt(0).toUpperCase()+p.slice(1),q:""}))});
-    L.push({id:"dn-"+n.date,group:"Dinners",title:"Dinner · "+dlabel(n.date),info:`${ppl} people at ${x.loc||"?"}. Cooks: ${(x.cooks||[]).join(", ")}. Menu: ${[x.main,x.side,x.extra].filter(Boolean).map(i=>dishName(i,x)).join(" · ")}.`,sections});
+    L.push({id:"dn-"+n.date,group:"Dinners",title:"Dinner · "+dlabel(n.date),info:`${ppl} people at ${x.loc||"?"}. Cooks: ${(x.cooks||[]).join(", ")}. Menu: ${[x.main,x.side,x.dessert,x.extra].filter(Boolean).map(i=>dishName(i,x)).join(" · ")}.`,sections});
   }
   for(const l of L){const ad=J("ad|"+l.id);if(Array.isArray(ad)&&ad.length)l.sections.push({title:"Added by the group",items:ad.filter(a=>a&&a.n).map(a=>({key:"a-"+slug(String(a.n)).slice(0,40),name:String(a.n),q:String(a.q||""),rm:true}))})}
   return L;

@@ -1,6 +1,6 @@
 /* DolomitiSupersk.ai 2026 — food data.
    Quantities are per person. "*name" = basic pantry item (not bought per dinner).
-   Format: id|Name|cuisine|course|veg flag|ingredients separated by ";" as "name qty unit" (unit g, ml or pc). */
+   Format: id|Name|cuisine|course (m main, s side, d dessert)|veg flag|ingredients separated by ";" as "name qty unit" (unit g, ml or pc). */
 window.FOOD = {
 HOUSES: [
   {id: "ettore", name: "Casa Ettore", people: ["Ettore", "Maria", "Juliette", "Martin"]},
@@ -128,5 +128,27 @@ vn-goiga|Gỏi gà bắp cải (chicken and cabbage salad)|vn|s||chicken breast 
 vn-canhchua|Canh chua (sweet and sour fish soup)|vn|s||firm white fish 80g;pineapple 40g;tomatoes 60g;beansprouts 40g;tamarind paste 10g;fish sauce 10ml;thai basil and coriander 3g;*sugar
 vn-duachua|Đồ chua (pickled carrot and daikon)|vn|s|v|carrots 0.3pc;daikon radish 80g;rice vinegar 20ml;*sugar;*salt
 vn-com|Cơm trắng (steamed jasmine rice)|vn|s|v|jasmine rice 90g
+it-tiramisu-ettore|Tiramisù à la Ettore (with pavesini)|it|d|v|mascarpone 60g;eggs 0.6pc;pavesini biscuits 25g;ground coffee 6g;unsweetened cocoa powder 3g;*sugar
+it-tiramisu-francois|Tiramisù à la François (with speculoos)|it|d|v|mascarpone 60g;eggs 0.6pc;speculoos biscuits 30g;ground coffee 6g;unsweetened cocoa powder 3g;*sugar
+it-pannacotta|Panna cotta ai frutti di bosco|it|d||fresh cream 120ml;gelatine sheets 0.4pc;vanilla pods 0.1pc;mixed berries 40g;*sugar
+it-strudel|Strudel di mele|it|d|v|puff pastry rolls 0.12pc;apples 0.6pc;raisins 10g;pine nuts 5g;breadcrumbs 8g;butter 10g;cinnamon 0.5g;*sugar
+it-panettone|Panettone con crema al mascarpone|it|d|v|panettone 100g;mascarpone 40g;eggs 0.25pc;*sugar
+it-salame|Salame di cioccolato|it|d|v|dark chocolate 25g;dry biscuits 25g;butter 15g;eggs 0.2pc;unsweetened cocoa powder 3g;*sugar
+fr-mousse|Mousse au chocolat|fr|d|v|dark chocolate 50g;eggs 1pc;*sugar
+fr-brulee|Crème brûlée|fr|d|v|single cream 100ml;eggs 1pc;vanilla pods 0.1pc;*sugar
+fr-tatin|Tarte Tatin|fr|d|v|puff pastry rolls 0.13pc;apples 1pc;butter 15g;crème fraîche 20ml;*sugar
+fr-crepes|Crêpes|fr|d|v|milk 100ml;eggs 0.5pc;butter 8g;nutella 25g;*flour;*sugar
+fr-ile|Île flottante|fr|d|v|milk 150ml;eggs 1pc;vanilla pods 0.1pc;*sugar
+fr-galette|Galette des rois|fr|d|v|puff pastry rolls 0.25pc;ground almonds 25g;butter 12g;eggs 0.4pc;*sugar
+cn-tangyuan|Tangyuan, black sesame rice balls 汤圆|cn|d|v|glutinous rice flour 50g;black sesame paste 20g;ginger 3g;*sugar
+cn-mango|Mango pudding 芒果布丁|cn|d||mangoes 0.4pc;evaporated milk 50ml;gelatine sheets 0.4pc;*sugar
+cn-eggtart|Egg tarts 蛋挞|cn|d|v|puff pastry rolls 0.1pc;eggs 0.5pc;milk 40ml;*sugar
+cn-redbean|Red bean soup 红豆沙|cn|d|v|adzuki beans 40g;dried tangerine peel 0.5g;*sugar
+cn-sesameballs|Sesame balls 芝麻球|cn|d|v|glutinous rice flour 40g;red bean paste 30g;sesame seeds 8g;*sugar;*seed oil
+vn-chebamau|Chè ba màu (three-colour dessert)|vn|d|v|mung beans 25g;adzuki beans 20g;agar agar 1g;pandan extract 1ml;coconut milk 60ml;*sugar
+vn-flan|Bánh flan (caramel custard)|vn|d|v|eggs 1pc;milk 80ml;condensed milk 30g;ground coffee 3g;*sugar
+vn-chechuoi|Chè chuối (banana, coconut and tapioca)|vn|d|v|bananas 1pc;coconut milk 80ml;tapioca pearls 15g;roasted peanuts 8g;*sugar
+vn-suachua|Sữa chua (Vietnamese yogurt)|vn|d|v|condensed milk 40g;milk 100ml;plain yogurt 20g
+vn-banhchuoi|Bánh chuối nướng (banana bread pudding)|vn|d|v|bananas 1pc;sliced white bread 30g;coconut milk 50ml;condensed milk 20g;eggs 0.3pc;butter 5g;*sugar
 `
 };
