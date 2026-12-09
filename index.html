@@ -233,6 +233,11 @@ textarea{min-height:110px;resize:vertical}
 .items small{display:block;color:var(--mute);font-size:13px}
 .items li.done .nm,.items li.done .q{text-decoration:line-through;color:var(--mute)}
 .items h4{font:700 15px Barlow,sans-serif;margin:16px 0 4px;color:var(--mute)}
+.tri3 .plus{border-style:dashed;color:var(--mute)}
+.addrow{display:flex;gap:8px;margin-top:10px}.addrow input{flex:1}.addrow .btn{min-height:44px;padding:8px 18px}
+.addlist{margin-top:16px;flex-wrap:wrap}.addlist #saddq{flex:0 1 150px}
+@media(max-width:600px){.addlist #sadd{flex:1 1 100%}}
+.items li{display:flex;align-items:center}.items li label{flex:1}.items .rm{border:0;background:transparent;color:var(--mute);font-size:16px;min-width:40px;min-height:40px;cursor:pointer}
 .prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 14px}.prog i{display:block;height:100%;background:var(--slate)}
 </style>
 <section class="band" id="food" role="tabpanel" aria-labelledby="t-food" hidden>
@@ -288,6 +293,7 @@ textarea{min-height:110px;resize:vertical}
         <div class="prog"><i id="sprog" style="width:0"></i></div>
         <p class="status" id="scount"></p>
         <ul class="items" id="sitems"></ul>
+        <div class="addrow addlist"><input type="text" id="sadd" maxlength="60" placeholder="+ Add an item, e.g. Parmesan"><input type="text" id="saddq" maxlength="30" placeholder="Qty (optional)"><button class="btn" type="button" id="saddbtn">Add</button></div>
       </div>
     </div>
   </div>
@@ -497,24 +503,31 @@ function fillB(){
   $("#bwho").innerHTML=`<option value="">Choose your name…</option>`+PEOPLE.map(n=>`<option value="${esc(n)}">${esc(n)}${fp(n)?" ✓":""}</option>`).join("");
   $("#bwho").value=cur;
 }
+let bextra=[],addG=null;
 function drawItems(){
   const groups=[...new Set(F.BREAKFAST.map(b=>b[2]))];
-  $("#bitems").innerHTML=groups.map(g=>`<div class="grp"><h3>${esc(g)}</h3><div class="tri3">${F.BREAKFAST.filter(b=>b[2]===g).map(b=>{const s=bsel[b[0]]||"";return `<button type="button" data-i="${b[0]}" data-s="${s}" aria-pressed="${s?"true":"false"}">${esc(b[1])}${s?`<em>${s==="d"?"every day":"sometimes"}</em>`:""}</button>`}).join("")}</div></div>`).join("");
+  $("#bitems").innerHTML=groups.map(g=>`<div class="grp"><h3>${esc(g)}</h3><div class="tri3">${F.BREAKFAST.filter(b=>b[2]===g).map(b=>{const s=bsel[b[0]]||"";return `<button type="button" data-i="${b[0]}" data-s="${s}" aria-pressed="${s?"true":"false"}">${esc(b[1])}${s?`<em>${s==="d"?"every day":"sometimes"}</em>`:""}</button>`}).join("")}${bextra.map((x,k)=>x.g===g?`<button type="button" data-s="d" data-rx="${k}" aria-label="Remove ${esc(x.n)}">${esc(x.n)}<em>✕</em></button>`:"").join("")}<button type="button" class="plus" data-add="${esc(g)}" aria-expanded="${addG===g}">+ Add</button></div>${addG===g?`<div class="addrow"><input type="text" id="addtxt" maxlength="40" placeholder="Something else for ${esc(g.toLowerCase())}"><button class="btn" type="button" data-addok="${esc(g)}">Add</button></div>`:""}</div>`).join("");
+  if(addG)$("#addtxt")?.focus();
 }
 function loadB(){
   const n=$("#bwho").value;const p=n?fp(n):null;
-  bsel={...(p?.items||{})};bdiet=new Set(p?.diet||[]);
+  bsel={...(p?.items||{})};bdiet=new Set(p?.diet||[]);bextra=Array.isArray(p?.extra)?p.extra.filter(x=>x&&x.n).map(x=>({g:String(x.g||""),n:String(x.n).slice(0,40)})):[];addG=null;
   for(const c of $("#bdiet").querySelectorAll("input"))c.checked=bdiet.has(c.value);
   $("#ballergy").value=p?.allergy||"";
   $("#bdays").textContent=n?`${n} · ${houseOf(n)?.name||""} · ${bfDays(n)} breakfasts (28 Dec – 3 Jan)`:"Pick your name, then tap what you’d like for breakfast.";
   drawItems();
 }
 $("#bwho").addEventListener("change",loadB);
-$("#bitems").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;const i=b.dataset.i;bsel[i]=!bsel[i]?"d":bsel[i]==="d"?"s":"";if(!bsel[i])delete bsel[i];drawItems()});
+const addB=g=>{const v=($("#addtxt")?.value||"").trim();if(v&&!bextra.some(x=>x.g===g&&x.n.toLowerCase()===v.toLowerCase())&&bextra.length<20)bextra.push({g,n:v.slice(0,40)});addG=null;drawItems()};
+$("#bitems").addEventListener("keydown",e=>{if(e.target.id==="addtxt"&&e.key==="Enter"){e.preventDefault();addB(addG)}});
+$("#bitems").addEventListener("click",e=>{const a=e.target.closest("button[data-add]");if(a){addG=addG===a.dataset.add?null:a.dataset.add;drawItems();return}
+  const ok2=e.target.closest("button[data-addok]");if(ok2){addB(ok2.dataset.addok);return}
+  const rx=e.target.closest("button[data-rx]");if(rx){bextra.splice(+rx.dataset.rx,1);drawItems();return}
+  const b=e.target.closest("button[data-i]");if(!b)return;const i=b.dataset.i;bsel[i]=!bsel[i]?"d":bsel[i]==="d"?"s":"";if(!bsel[i])delete bsel[i];drawItems()});
 $("#bform").addEventListener("submit",e=>{
   e.preventDefault();const n=$("#bwho").value;if(!n)return say("Pick your name first.",true);
   const diet=[...$("#bdiet").querySelectorAll("input:checked")].map(c=>c.value);
-  kv("bf|"+slug(n),{items:bsel,diet,allergy:$("#ballergy").value.trim().slice(0,120)});
+  kv("bf|"+slug(n),{items:bsel,extra:bextra,diet,allergy:$("#ballergy").value.trim().slice(0,120)});
   say("Saved "+n+"’s food profile ✓");
 });
 function renderBwho(){
@@ -593,7 +606,10 @@ function lists(){
     for(const n of h.people){const p=fp(n);if(!p?.items)continue;const days=bfDays(n);for(const[i,s]of Object.entries(p.items)){const b=BF[i];if(!b||!days)continue;tot[i]=(tot[i]||0)+b[3]*days*(s==="s"?F.SOMETIMES:1);(who[i]=who[i]||[]).push(n)}}
     const items=F.BREAKFAST.filter(b=>tot[b[0]]).map(b=>{const packs=Math.max(1,Math.ceil(tot[b[0]]/b[5]-0.15));return{key:b[0],name:b[1],q:b[5]===1?packs+" pcs":packs+" × "+b[6],sub:"for "+who[b[0]].join(", ")}});
     const filled=h.people.filter(n=>fp(n)).length;
-    L.push({id:"bf-"+h.id,group:"Breakfast",title:"Breakfast · "+h.name,info:`Based on ${filled} of ${h.people.length} food profiles, 28 Dec – 3 Jan. Kept on the low side: top up during the week.`,sections:[{items}]});
+    const ex={};for(const n of h.people){const p=fp(n);if(!Array.isArray(p?.extra)||!bfDays(n))continue;for(const x of p.extra){if(!x||!x.n)continue;const k=String(x.n).trim().toLowerCase();(ex[k]=ex[k]||{name:String(x.n).trim(),who:[]}).who.push(n)}}
+    const exItems=Object.values(ex).map(x=>({key:"x-"+slug(x.name).slice(0,40),name:x.name,q:"you decide",sub:"for "+x.who.join(", ")}));
+    const secs=[{items}];if(exItems.length)secs.push({title:"Other requests",items:exItems});
+    L.push({id:"bf-"+h.id,group:"Breakfast",title:"Breakfast · "+h.name,info:`Based on ${filled} of ${h.people.length} food profiles, 28 Dec – 3 Jan. Kept on the low side: top up during the week.`,sections:secs});
   }
   L.push({id:"pantry",group:"Basics",title:"Basic pantry · Casa Franchouillards",info:"Buy once on arrival, only what the house doesn’t already have. Dinner lists assume these are in the kitchen.",sections:[{items:F.PANTRY.map(([n,q])=>({key:slug(n),name:n,q}))}]});
   for(const n of OPEN){
@@ -606,6 +622,7 @@ function lists(){
     if(pan.size)sections.push({title:"Check the pantry",items:[...pan].map(p=>({key:"p-"+slug(p),name:p.charAt(0).toUpperCase()+p.slice(1),q:""}))});
     L.push({id:"dn-"+n.date,group:"Dinners",title:"Dinner · "+dlabel(n.date),info:`${ppl} people at ${x.loc||"?"}. Cooks: ${(x.cooks||[]).join(", ")}. Menu: ${[x.main,x.side,x.extra].filter(Boolean).map(i=>dishName(i,x)).join(" · ")}.`,sections});
   }
+  for(const l of L){const ad=J("ad|"+l.id);if(Array.isArray(ad)&&ad.length)l.sections.push({title:"Added by the group",items:ad.filter(a=>a&&a.n).map(a=>({key:"a-"+slug(String(a.n)).slice(0,40),name:String(a.n),q:String(a.q||""),rm:true}))})}
   return L;
 }
 let curList="bf-ettore";
@@ -620,8 +637,12 @@ function renderShop(){
   const all=l.sections.flatMap(s=>s.items);const done=all.filter(i=>ck(l.id,i.key)).length;
   $("#scount").textContent=all.length?`${done} of ${all.length} in the cart`:"Nothing on this list yet.";
   $("#sprog").style.width=all.length?(done/all.length*100)+"%":"0";
-  $("#sitems").innerHTML=l.sections.map(s=>(s.title?`<li><h4>${esc(s.title)}</h4></li>`:"")+s.items.map(i=>{const c=ck(l.id,i.key);return `<li class="${c?"done":""}"><label><input type="checkbox" data-ck="${esc(i.key)}"${c?" checked":""}><span class="nm">${esc(i.name)}${i.sub?`<small>${esc(i.sub)}</small>`:""}</span><span class="q">${esc(i.q)}</span></label></li>`}).join("")).join("")||`<li class="empty">Nothing yet. ${l.group==="Breakfast"?"Fill in food profiles in the Breakfast section.":""}</li>`;
+  $("#sitems").innerHTML=l.sections.map(s=>(s.title?`<li><h4>${esc(s.title)}</h4></li>`:"")+s.items.map(i=>{const c=ck(l.id,i.key);return `<li class="${c?"done":""}"><label><input type="checkbox" data-ck="${esc(i.key)}"${c?" checked":""}><span class="nm">${esc(i.name)}${i.sub?`<small>${esc(i.sub)}</small>`:""}</span><span class="q">${esc(i.q)}</span></label>${i.rm?`<button type="button" class="rm" data-rm="${esc(i.name)}" aria-label="Remove ${esc(i.name)}">✕</button>`:""}</li>`}).join("")).join("")||`<li class="empty">Nothing yet. ${l.group==="Breakfast"?"Fill in food profiles in the Breakfast section.":""}</li>`;
 }
+$("#sitems").addEventListener("click",e=>{const b=e.target.closest("button[data-rm]");if(!b)return;const ad=(J("ad|"+curList)||[]).filter(a=>a&&a.n!==b.dataset.rm);kv("ad|"+curList,ad.length?ad:null)});
+const addItem=()=>{const n=$("#sadd").value.trim(),q=$("#saddq").value.trim();if(!n)return say("Write what to add first.",true);const ad=(J("ad|"+curList)||[]).filter(a=>a&&a.n);if(ad.length>=60)return say("This list is full.",true);if(ad.some(a=>a.n.toLowerCase()===n.toLowerCase()))return say(n+" is already on the list.",true);ad.push({n:n.slice(0,60),q:q.slice(0,30)});$("#sadd").value="";$("#saddq").value="";kv("ad|"+curList,ad);say("Added "+n+" ✓")};
+$("#saddbtn").addEventListener("click",addItem);
+for(const id of ["#sadd","#saddq"])$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addItem()}});
 $("#sitems").addEventListener("change",e=>{const c=e.target.closest("input[data-ck]");if(!c)return;kv("ck|"+curList+"|"+c.dataset.ck.slice(0,60),c.checked?1:null)});
 $("#scopy").addEventListener("click",async()=>{
   const l=lists().find(x=>x.id===curList);if(!l)return;
