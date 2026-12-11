@@ -40,7 +40,8 @@ h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-h
 .hero .cap{position:absolute;inset:0 0 auto 0;padding:clamp(16px,3vw,40px) max(5vw,16px) 60px;background:linear-gradient(200deg,rgba(10,30,60,.45),transparent 60%);text-align:right}.hero .cap .wrap{display:flex;flex-direction:column;align-items:flex-end}
 .hero h1{font-size:clamp(34px,5.5vw,56px);text-shadow:0 2px 12px rgba(0,0,0,.35)}
 .hero p{margin:6px 0 0;color:#fff;max-width:46ch;text-wrap:balance;font-size:clamp(15px,1.8vw,19px);font-weight:500;text-shadow:0 1px 8px rgba(0,0,0,.45)}
-.tabs{position:sticky;top:0;z-index:5;background:var(--slate);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px max(5vw,8px)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--slate);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:6px max(4vw,6px)}
+@media(max-width:480px){.tabs{padding:6px 4px;gap:2px}.tabs .tab{font-size:13.5px;padding:10px 0;letter-spacing:-.1px}}
 .tabs-in{display:contents}
 .tab{font:600 16px Barlow,sans-serif;padding:10px 8px;min-height:48px;border:0;border-radius:10px;background:transparent;color:#cfdbe6;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
@@ -60,9 +61,10 @@ h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-h
   </div></div>
 </header>
 <nav class="tabs" role="tablist" aria-label="Sections">
-  <button class="tab" role="tab" id="t-ski" aria-controls="ski" aria-selected="true"><span class="lg-l">Ski material</span><span class="sm-l">Ski</span></button>
+  <button class="tab" role="tab" id="t-ski" aria-controls="ski" aria-selected="true"><span class="lg-l">Participant profile</span><span class="sm-l">Profile</span></button>
+  <button class="tab" role="tab" id="t-houses" aria-controls="houses" aria-selected="false">Houses</button>
   <button class="tab" role="tab" id="t-food" aria-controls="food" aria-selected="false">Food</button>
-  <button class="tab" role="tab" id="t-map" aria-controls="map" aria-selected="false">Map</button>
+  <button class="tab" role="tab" id="t-map" aria-controls="map" aria-selected="false">Places</button>
   <button class="tab" role="tab" id="t-tri" aria-controls="tri" aria-selected="false">Tricount</button>
 </nav>
 
@@ -189,13 +191,14 @@ td.n{text-align:right;white-space:nowrap}.nw{white-space:nowrap}
 .sub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;width:fit-content;max-width:100%}
 .sub button{font:600 15px Barlow,sans-serif;min-height:42px;padding:8px 16px;border:0;border-radius:9px;background:transparent;color:var(--mute);cursor:pointer}
 .sub button[aria-pressed=true]{background:var(--slate);color:#fff}
-@media(max-width:600px){.sub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:2px}.sub button{padding:8px 2px;font-size:14px}}
+@media(max-width:600px){.sub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:2px}.sub button{padding:8px 2px;font-size:14px}}
 .sub button:focus-visible{outline:3px solid var(--rose)}
 .banner{background:var(--rose2);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:15px}
 .houses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
 .houses ul{list-style:none;margin:10px 0 0;padding:0}
 .houses li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .houses li small{color:var(--mute);white-space:nowrap}
+.houses .note a{color:var(--ink);font-weight:600}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 .bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;align-items:start}
 @media(max-width:900px){.bgrid{grid-template-columns:minmax(0,1fr)}}
@@ -241,6 +244,10 @@ textarea{min-height:110px;resize:vertical}
 .items li{display:flex;align-items:center}.items li label{flex:1}.items .rm{border:0;background:transparent;color:var(--mute);font-size:16px;min-width:40px;min-height:40px;cursor:pointer}
 .prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 14px}.prog i{display:block;height:100%;background:var(--slate)}
 </style>
+<section class="band" id="houses" role="tabpanel" aria-labelledby="t-houses" hidden>
+ <div class="fwrap"><div class="houses" id="hgrid"></div></div>
+</section>
+
 <section class="band" id="food" role="tabpanel" aria-labelledby="t-food" hidden>
  <div class="fwrap">
   <div class="banner" id="fbanner" hidden></div>
@@ -249,7 +256,6 @@ textarea{min-height:110px;resize:vertical}
     <button type="button" data-v="dinners" aria-pressed="true">Dinners</button>
     <button type="button" data-v="breakfast" aria-pressed="false">Breakfast</button>
     <button type="button" data-v="shopping" aria-pressed="false">Shopping</button>
-    <button type="button" data-v="houses" aria-pressed="false">Houses</button>
   </div>
 
   <div data-view="dinners">
@@ -299,9 +305,6 @@ textarea{min-height:110px;resize:vertical}
     </div>
   </div>
 
-  <div data-view="houses" hidden>
-    <div class="houses" id="houses"></div>
-  </div>
  </div>
 </section>
 
@@ -321,7 +324,7 @@ textarea{min-height:110px;resize:vertical}
 tr.new td{background:var(--rose2);transition:background .4s}
 </style>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="food-data.js?v=10"></script>
+<script src="food-data.js?v=11"></script>
 <script>
 {
 const PEOPLE=["Ettore","Maria","François","Si","Hadrien","Juliette","Martin","Laurent","Anne-Laure","Matthieu","Trang","Khanh Linh","Julien"];
@@ -332,7 +335,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const slug=n=>n.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 
 /* ---------- tabs ---------- */
-const TABS=["ski","food","map","tri"];
+const TABS=["ski","houses","food","map","tri"];
 const show=id=>{for(const t of TABS){$("#"+t).hidden=t!==id;$("#t-"+t).setAttribute("aria-selected",String(t===id))}};
 for(const t of TABS)$("#t-"+t).addEventListener("click",()=>{show(t);try{history.replaceState(null,"","#"+t)}catch(e){}const nav=document.querySelector(".tabs");if(nav.getBoundingClientRect().top<=0)nav.scrollIntoView({block:"start"})});
 const route=()=>{const h=location.hash.slice(1);show(TABS.includes(h)?h:"ski")};
@@ -493,7 +496,8 @@ function renderStats(){
 
 /* houses */
 function renderHouses(){
-  $("#houses").innerHTML=F.HOUSES.map(h=>`<div class="card"><h2>${esc(h.name)}</h2><ul>${h.people.map(n=>{const a=prof(n)?.arrival;return `<li><span>${esc(n)}</span><small>${a?"arrives "+esc(fmt(a)):"arrival not set"}</small></li>`}).join("")}</ul></div>`).join("")+`<p class="note" style="grid-column:1/-1">Dinners are at Casa Ettore or Casa Franchouillards. When Julien or Khanh Linh cook, dinner is at Casa Ettore.</p>`;
+  const HL={ettore:"https://maps.app.goo.gl/fc6d5Y7EHjq8SuHG7",franch:"https://www.google.com/maps/search/?api=1&query=Maso+Pallabazzer+Colle+Santa+Lucia"};
+  $("#hgrid").innerHTML=F.HOUSES.map(h=>`<div class="card"><h2>${esc(h.name)}</h2><p class="note" style="margin-top:4px">${h.people.length} people${HL[h.id]?` · <a href="${HL[h.id]}" target="_blank" rel="noopener">Open in Maps ↗</a>`:""}</p><ul>${h.people.map(n=>{const a=prof(n)?.arrival;return `<li><span>${esc(n)}</span><small>${a?"arrives "+esc(fmt(a)):"arrival not set"}</small></li>`}).join("")}</ul></div>`).join("")+`<p class="note" style="grid-column:1/-1">Dinners are at Casa Ettore or Casa Franchouillards. When Julien or Khanh Linh cook, dinner is at Casa Ettore.</p>`;
 }
 
 /* breakfast form */
@@ -655,7 +659,7 @@ $("#scopy").addEventListener("click",async()=>{
 
 function renderFood(){
   renderStats();
-  if(fview==="houses")renderHouses();
+  renderHouses();
   if(fview==="breakfast"){fillB();renderBwho()}
   if(fview==="dinners"&&!(openEd&&document.activeElement&&document.activeElement.closest(".editor")))renderNights();
   if(fview==="shopping")renderShop();
